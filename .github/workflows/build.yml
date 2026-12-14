@@ -9,6 +9,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: unzip -q ./*.zip
+      - name: Fix TextPaint
+        working-directory: RAIPAD/app/src/main/java/com/spc/raipad
+        run: |
+          sed -i 's/import android.graphics.Typeface/import android.graphics.Typeface\nimport android.text.TextPaint/' PadGridView.kt
+          sed -i 's/private val namePaint = Paint(Paint.ANTI_ALIAS_FLAG)/private val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG)/' PadGridView.kt
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
