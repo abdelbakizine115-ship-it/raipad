@@ -1,30 +1,43 @@
-name: Build APK
+
+name: Build RAI PAD APK
+
 on:
   push:
+    branches:
+      - main
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -q ./*.zip
-      - name: Fix TextPaint
-        working-directory: RAIPAD/app/src/main/java/com/spc/raipad
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
         run: |
-          sed -i 's/import android.graphics.Typeface/import android.graphics.Typeface\nimport android.text.TextPaint/' PadGridView.kt
-          sed -i 's/private val namePaint = Paint(Paint.ANTI_ALIAS_FLAG)/private val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG)/' PadGridView.kt
-      - uses: actions/setup-java@v4
+          test -f RAI-PAD-GitHub-Project.zip
+          unzip -q RAI-PAD-GitHub-Project.zip -d .
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
+          gradle-version: 8.9
+
       - name: Build APK
-        working-directory: RAIPAD
+        working-directory: RAI-PAD
         run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: RAI-PAD-apk
-          path: RAIPAD/app/build/outputs/apk/debug/app-debug.apk
+          name: RAI-PAD-SPC-STUDIO
+          path: RAI-PAD/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
